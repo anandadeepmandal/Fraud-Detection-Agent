@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SBI Fraud Detective - Interactive Demonstration Platform</title>
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<div class="app" id="app">
+<header class="topbar">
+  <div class="brand"><div class="brandmark"></div><div><div class="brandtitle">SBI Fraud Detective</div><div class="brandsub">Interactive decision-support prototype - simulated data</div></div></div>
+  <div class="top-actions"><div class="status-pill"><span class="dot"></span> Monitoring engine active</div><button class="icon-btn" id="darkToggle" title="Toggle dark mode">◐</button><button class="btn cyan" onclick="generateNewBatch()">Generate Data</button></div>
+</header>
+<div class="mobile-nav"><select id="mobileNav" aria-label="Select platform section"><option value="dashboard">Executive Dashboard</option><option value="cases">Alerts & Case Queue</option><option value="scenario">Scenario Laboratory</option><option value="agents">Agent Console</option><option value="model">Model Insights</option><option value="recommendations">Recommendations</option></select></div>
+<div class="layout">
+<aside class="sidebar">
+  <button class="navbtn active" data-view="dashboard"><span class="navicon">▦</span>Executive Dashboard</button>
+  <button class="navbtn" data-view="cases"><span class="navicon">⚑</span>Alerts & Case Queue</button>
+  <button class="navbtn" data-view="scenario"><span class="navicon">◉</span>Scenario Laboratory</button>
+  <button class="navbtn" data-view="agents"><span class="navicon">◎</span>Agent Console</button>
+  <button class="navbtn" data-view="model"><span class="navicon">⌁</span>Model Insights</button>
+  <button class="navbtn" data-view="recommendations"><span class="navicon">✓</span>Recommendations</button>
+  <div class="side-section">Monitoring scope</div>
+  <button class="navbtn"><span class="navicon">₹</span>UPI & IMPS</button>
+  <button class="navbtn"><span class="navicon">▣</span>Cards & ATM</button>
+  <button class="navbtn"><span class="navicon">⌂</span>Internet Banking</button>
+  <button class="navbtn"><span class="navicon">◇</span>Loans & Accounts</button>
+  <div class="sidecard"><b>Customer protection</b><p>Suspected cyber fraud should be escalated immediately through approved bank and law-enforcement channels.</p><button onclick="showView('recommendations')">View response playbook</button></div>
+</aside>
+<main class="main">
+<section class="view active" id="dashboard">
+  <div class="pagehead"><div><h1>Fraud Command Centre</h1><p>Network-wide monitoring view for digital transactions, accounts and operational alerts.</p></div><div class="actions"><button class="btn" onclick="exportCSV()">Export alerts CSV</button><button class="btn primary" onclick="showView('scenario')">Test a scenario</button></div></div>
+  <div class="notice">⚠ <strong>Demonstration only:</strong> all customers, accounts, transactions, losses and model outputs are synthetic. Risk scores are decision-support signals, not proof of fraud.</div>
+  <div class="kpis">
+    <div class="kpi"><div class="label">Transactions scanned</div><div class="value" id="kpiScanned">0</div><div class="delta">▲ 12.4% vs previous window</div></div>
+    <div class="kpi"><div class="label">High-risk alerts</div><div class="value" id="kpiHigh">0</div><div class="delta bad">▲ 7 alerts in last hour</div></div>
+    <div class="kpi"><div class="label">Value protected</div><div class="value" id="kpiProtected">₹0</div><div class="delta">▲ model intervention estimate</div></div>
+    <div class="kpi"><div class="label">Alert conversion</div><div class="value" id="kpiConversion">0%</div><div class="delta">▲ confirmed / investigated</div></div>
+    <div class="kpi"><div class="label">Median response</div><div class="value">4m 18s</div><div class="delta">▼ 38 sec improvement</div></div>
+    <div class="kpi"><div class="label">Model health</div><div class="value">94.2</div><div class="delta">Stable - no critical drift</div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><div class="cardhead"><div><h3>Fraud risk trend - last 14 monitoring windows</h3><div class="subtle">Alert volume and prevented-value index</div></div><select id="trendMetric"><option value="alerts">Alert volume</option><option value="value">Prevented value</option></select></div><div class="chartwrap"><canvas id="trendChart"></canvas></div></div>
+    <div class="card"><div class="cardhead"><div><h3>High-risk fraud mix</h3><div class="subtle">Share of current flagged cases</div></div><span class="badge high">Live simulation</span></div><div class="donutrow"><div class="donut" id="fraudDonut"><div class="donutcenter"><b id="donutTotal">0</b><span>flagged cases</span></div></div><div class="legend" id="donutLegend"></div></div></div>
+  </div>
+  <div class="grid3">
+    <div class="card"><div class="cardhead"><h3>Risk by banking circle</h3><span class="subtle">Weighted risk points</span></div><div class="chartwrap small"><canvas id="regionChart"></canvas></div></div>
+    <div class="card"><div class="cardhead"><h3>Latest priority alerts</h3><button class="btn small" onclick="showView('cases')">Open queue</button></div><div class="alertlist" id="latestAlerts"></div></div>
+    <div class="card"><div class="cardhead"><h3>Control effectiveness</h3><span class="badge low">Operational</span></div><div class="importance" id="controlEffectiveness"></div></div>
+  </div>
+  <div class="footer-note"><strong>Prototype scope:</strong> Transaction surveillance, early warning, explainability, triage and scenario training. A production deployment would require SBI-approved data architecture, security testing, model validation, access controls, audit logging, legal review, RBI-aligned governance and integration with existing fraud, AML, SOC and case-management systems.</div>
+</section>
+
+<section class="view" id="cases">
+  <div class="pagehead"><div><h1>Alerts & Case Queue</h1><p>Filter, review and disposition simulated fraud alerts with explainable risk drivers.</p></div><div class="actions"><button class="btn" onclick="resetFilters()">Reset filters</button><button class="btn primary" onclick="exportCSV()">Export filtered CSV</button></div></div>
+  <div class="toolbar">
+    <input type="search" id="searchBox" placeholder="Search ID, circle or type...">
+    <select id="riskFilter"><option value="all">All risk levels</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select>
+    <select id="channelFilter"><option value="all">All channels</option></select>
+    <select id="typeFilter"><option value="all">All fraud types</option></select>
+    <select id="statusFilter"><option value="all">All statuses</option><option>Open</option><option>Investigating</option><option>Blocked</option><option>Cleared</option></select>
+    <input type="number" id="minAmount" placeholder="Min amount ₹" min="0">
+    <div class="spacer"></div><span class="subtle" id="filterCount"></span>
+  </div>
+  <div class="tablewrap"><table><thead><tr><th>Alert ID</th><th>Time</th><th>Masked account</th><th>Circle</th><th>Channel</th><th>Amount</th><th>Suspected pattern</th><th>Risk</th><th>Score</th><th>Status</th><th>Action</th></tr></thead><tbody id="caseRows"></tbody></table></div>
+  <div class="pagination"><span id="pageInfo"></span><div class="pagebuttons" id="pageButtons"></div></div>
+</section>
+
+<section class="view" id="scenario">
+  <div class="pagehead"><div><h1>Fraud Scenario Laboratory</h1><p>Adjust behavioural and transaction signals to see how a transparent prototype score responds.</p></div><div class="actions"><button class="btn" onclick="resetScenario()">Reset</button><button class="btn primary" onclick="addScenarioAlert()">Add to case queue</button></div></div>
+  <div class="scenario-grid">
+    <div class="formcard">
+      <div class="cardhead"><h3>Transaction and behavioural inputs</h3><span class="badge medium">Rule-based demonstrator</span></div>
+      <div class="formgrid">
+        <div class="field"><label>Amount <span id="amountVal">₹25,000</span></label><input id="scAmount" type="range" min="100" max="500000" step="500" value="25000"></div>
+        <div class="field"><label>Transactions in 10 minutes <span id="velocityVal">2</span></label><input id="scVelocity" type="range" min="1" max="20" value="2"></div>
+        <div class="field"><label>Distance from usual location <span id="distanceVal">15 km</span></label><input id="scDistance" type="range" min="0" max="2500" step="10" value="15"></div>
+        <div class="field"><label>Account age <span id="ageVal">36 months</span></label><input id="scAge" type="range" min="0" max="120" value="36"></div>
+        <div class="field"><label>Beneficiary age <span id="beneficiaryVal">60 days</span></label><input id="scBeneficiary" type="range" min="0" max="365" value="60"></div>
+        <div class="field"><label>Failed authentication attempts <span id="failedVal">0</span></label><input id="scFailed" type="range" min="0" max="8" value="0"></div>
+        <div class="field"><label>Channel</label><select id="scChannel"><option>UPI</option><option>Internet Banking</option><option>IMPS</option><option>Debit Card</option><option>ATM</option><option>Loan Origination</option></select></div>
+        <div class="field"><label>Customer segment</label><select id="scSegment"><option>Retail</option><option>Senior Citizen</option><option>SME</option><option>Corporate</option><option>NRI</option></select></div>
+      </div>
+      <div class="switchrow" style="margin-top:14px">
+        <div class="switch">New/untrusted device <div class="toggle" data-signal="newDevice"></div></div>
+        <div class="switch">Recent SIM change <div class="toggle" data-signal="simSwap"></div></div>
+        <div class="switch">High-risk IP/network <div class="toggle" data-signal="riskyIP"></div></div>
+        <div class="switch">Remote-access app signal <div class="toggle" data-signal="remoteApp"></div></div>
+        <div class="switch">Known mule beneficiary <div class="toggle" data-signal="mule"></div></div>
+        <div class="switch">Unusual time of day <div class="toggle" data-signal="oddHour"></div></div>
+      </div>
+      <div class="scenario-cards">
+        <div class="scenario-card" onclick="loadPreset('upi')"><b>UPI mule burst</b><p>New beneficiary, rapid transfers, mule-network link and device anomaly.</p></div>
+        <div class="scenario-card" onclick="loadPreset('ato')"><b>Account takeover</b><p>SIM change, failed logins, remote-access indicator and unusual geography.</p></div>
+        <div class="scenario-card" onclick="loadPreset('card')"><b>Card-not-present</b><p>High-value online card spend from a risky IP and new device.</p></div>
+        <div class="scenario-card" onclick="loadPreset('loan')"><b>Loan application fraud</b><p>Young account, identity inconsistency and repeated application pattern.</p></div>
+        <div class="scenario-card" onclick="loadPreset('insider')"><b>Privileged misuse</b><p>Unusual high-value transfer and override outside normal operating pattern.</p></div>
+        <div class="scenario-card" onclick="loadPreset('benign')"><b>Benign travel</b><p>New location but trusted device, normal velocity and established beneficiary.</p></div>
+      </div>
+    </div>
+    <div class="formcard">
+      <div class="cardhead"><h3>Risk assessment</h3><span id="scenarioClass" class="badge low">Low</span></div>
+      <div class="gauge"><div class="gauge-bg"></div><div class="gauge-cut"></div><div class="needle" id="needle"></div></div>
+      <div class="scorebig"><b id="scenarioScore">18</b><span>/ 100 risk points</span></div>
+      <div class="card" style="box-shadow:none;margin-top:15px;background:var(--soft)"><div class="cardhead"><h3>Recommended decision</h3></div><div id="scenarioDecision" style="font-size:13px;font-weight:800;color:var(--good)">Allow with passive monitoring</div><p class="subtle" id="scenarioRationale" style="line-height:1.55"></p></div>
+      <div class="factorlist" id="scenarioFactors"></div>
+      <div class="footer-note"><strong>Explainability principle:</strong> each score contribution is visible. Production models should use validated features, calibrated thresholds, human review for material actions, fairness testing and reason codes suitable for audit.</div>
+    </div>
+  </div>
+</section>
+
+
+<section class="view" id="agents">
+  <div class="pagehead"><div><h1>Human-Supervised Agent Console</h1><p>Inspect the specialist agents, run a grounded case investigation and visualise simulated entity links.</p></div><div class="actions"><button class="btn" onclick="loadAgentDefinitions()">Refresh agents</button><button class="btn primary" onclick="runQuickInvestigation()">Investigate selected case</button></div></div>
+  <div class="notice">⚠ The agents generate risk signals and recommendations only. They do not establish fraud, criminal intent or customer liability. Restrictive actions require authorised human approval and SBI policy controls.</div>
+  <div class="agent-grid" id="agentDefinitions"></div>
+  <div class="grid2" style="margin-top:15px">
+    <div class="card">
+      <div class="cardhead"><div><h3>Investigation Copilot</h3><div class="subtle">Answers are grounded only in the selected simulated case</div></div><span class="badge low" id="apiStatus">Connecting</span></div>
+      <div class="copilot-controls">
+        <select id="agentCaseSelect" aria-label="Select fraud case"></select>
+        <input id="agentQuestion" type="text" value="Why was this alert flagged and what should the analyst do next?" aria-label="Investigation question">
+        <button class="btn primary" onclick="askInvestigationAgent()">Ask agent</button>
+      </div>
+      <div class="copilot-answer" id="copilotAnswer"><b>Select a case and ask a question.</b><p>The answer will include evidence, suggested actions and explicit limitations.</p></div>
+      <div class="agent-trace" id="agentTrace"></div>
+    </div>
+    <div class="card">
+      <div class="cardhead"><div><h3>Entity Network</h3><div class="subtle">Account, beneficiary, device and IP relationships</div></div><button class="btn small" onclick="loadNetworkGraph()">Refresh graph</button></div>
+      <div class="network-canvas" id="networkCanvas"><div class="subtle">Select a case to load its simulated network.</div></div>
+      <div class="footer-note">Production graph analytics should use governed identity resolution, confidence thresholds, data lineage and analyst confirmation before network links influence customer-impacting decisions.</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardhead"><h3>Agent activity and control model</h3><span class="badge medium">Human-in-the-loop</span></div>
+    <div class="roadmap">
+      <div class="phase"><div class="num">1</div><h4>Detect</h4><p>Transaction, takeover, mule-network and privileged-activity agents generate evidence and reason codes.</p></div>
+      <div class="phase"><div class="num">2</div><h4>Triage</h4><p>The triage agent assigns priority and a review target according to the composite score.</p></div>
+      <div class="phase"><div class="num">3</div><h4>Protect</h4><p>The protection agent recommends proportionate action but does not autonomously impose prolonged restrictions.</p></div>
+      <div class="phase"><div class="num">4</div><h4>Learn</h4><p>Analyst outcomes feed governance metrics, false-positive review and controlled model improvement.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="model">
+  <div class="pagehead"><div><h1>Model Insights & Governance</h1><p>Illustrative model performance, feature contribution, drift and threshold controls.</p></div><div class="actions"><button class="btn" onclick="toast('Model validation pack generated for demonstration')">Generate validation pack</button><button class="btn primary" onclick="toast('Champion-challenger comparison started')">Run challenger</button></div></div>
+  <div class="grid2">
+    <div class="card"><div class="cardhead"><h3>Illustrative feature importance</h3><span class="subtle">Normalised contribution</span></div><div class="importance" id="featureImportance"></div></div>
+    <div class="card"><div class="cardhead"><h3>Confusion matrix</h3><span class="badge medium">Simulated holdout</span></div><div class="matrix"><div></div><div class="axis">Predicted fraud</div><div class="axis">Predicted genuine</div><div class="axis">Actual fraud</div><div class="cell tp"><span><b id="tp">412</b>True positive</span></div><div class="cell fn"><span><b id="fn">28</b>False negative</span></div><div class="axis">Actual genuine</div><div class="cell fp"><span><b id="fp">96</b>False positive</span></div><div class="cell tn"><span><b id="tn">9464</b>True negative</span></div></div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><div class="cardhead"><h3>Decision threshold simulator</h3><span class="subtle">Balance customer friction and missed fraud</span></div><div class="field"><label>Alert threshold <span id="thresholdVal">70</span></label><input id="threshold" type="range" min="40" max="90" value="70"></div><div class="grid3" style="margin-top:18px;margin-bottom:0"><div class="kpi"><div class="label">Precision</div><div class="value" id="precision">81.1%</div></div><div class="kpi"><div class="label">Recall</div><div class="value" id="recall">93.6%</div></div><div class="kpi"><div class="label">Alerts / 10k</div><div class="value" id="alertRate">508</div></div></div></div>
+    <div class="card"><div class="cardhead"><h3>Data and model drift</h3><span class="badge low">Within limits</span></div><div class="drift-grid"><div class="drift"><b>0.08</b><p>Amount PSI</p><div class="meter"><span style="width:32%"></span></div></div><div class="drift"><b>0.11</b><p>Channel PSI</p><div class="meter"><span style="width:44%"></span></div></div><div class="drift"><b>0.06</b><p>Geography PSI</p><div class="meter"><span style="width:24%"></span></div></div><div class="drift"><b>0.09</b><p>Score PSI</p><div class="meter"><span style="width:36%"></span></div></div></div><div class="footer-note">Suggested trigger: investigate moderate drift above 0.10 and require model-owner review for material or persistent drift. Thresholds must be set by SBI policy and validation, not by this prototype.</div></div>
+  </div>
+  <div class="grid3">
+    <div class="card"><div class="cardhead"><h3>Fairness monitoring</h3></div><p class="subtle">Compare false-positive and review outcomes across permitted, policy-approved segments. Avoid using protected attributes as unjustified decision drivers.</p><div class="importance"><div class="imp-row"><span>Retail parity ratio</span><div class="impbar"><span style="width:96%"></span></div><b>0.96</b></div><div class="imp-row"><span>Senior segment</span><div class="impbar"><span style="width:91%"></span></div><b>0.91</b></div><div class="imp-row"><span>Rural/urban review</span><div class="impbar"><span style="width:94%"></span></div><b>0.94</b></div></div></div>
+    <div class="card"><div class="cardhead"><h3>Governance status</h3></div><div class="factorlist"><div class="factor"><span>Model inventory</span><strong style="color:var(--good)">Current</strong></div><div class="factor"><span>Independent validation</span><strong style="color:var(--warn)">Due in 18 days</strong></div><div class="factor"><span>Reason-code coverage</span><strong style="color:var(--good)">100%</strong></div><div class="factor"><span>Human override review</span><strong style="color:var(--good)">Weekly</strong></div><div class="factor"><span>Adverse impact review</span><strong style="color:var(--warn)">Monitor</strong></div></div></div>
+    <div class="card"><div class="cardhead"><h3>Human-in-the-loop controls</h3></div><ul style="font-size:11px;color:var(--muted);line-height:1.65;padding-left:18px"><li>Dual authorisation for high-impact account restrictions.</li><li>Mandatory reason codes for blocks, releases and overrides.</li><li>Time-bound review of customer-impacting alerts.</li><li>Escalation route for vulnerable customers and urgent loss prevention.</li><li>Post-case feedback returned to rules and model training.</li></ul></div>
+  </div>
+</section>
+
+<section class="view" id="recommendations">
+  <div class="pagehead"><div><h1>Recommendations & Improvement Areas</h1><p>Prioritised roadmap for strengthening an SBI-scale fraud detection and response capability.</p></div><div class="actions"><button class="btn primary" onclick="window.print()">Print recommendations</button></div></div>
+  <div class="reco-grid">
+    <div class="reco"><span class="badge critical priority">Priority 1</span><h3>Unify real-time fraud intelligence</h3><p>Create a governed feature and event layer that joins digital payments, card, device, customer, beneficiary, complaint, AML and cyber signals within seconds.</p><ul><li>Use a common entity graph for accounts, devices, beneficiaries, merchants, IPs and mobile identifiers.</li><li>Detect mule rings, rapid fund dispersion and cross-channel account takeover.</li><li>Maintain event-time accuracy, lineage and replay capability.</li></ul></div>
+    <div class="reco"><span class="badge critical priority">Priority 1</span><h3>Strengthen mule-account and beneficiary controls</h3><p>Combine network analytics with behavioural monitoring to identify accounts that receive, split and rapidly transfer suspicious funds.</p><ul><li>Risk-score new beneficiaries and cooling-period exceptions.</li><li>Link accounts through devices, addresses, IPs, UPI handles and transaction motifs.</li><li>Introduce adaptive step-up verification and proportionate holds.</li></ul></div>
+    <div class="reco"><span class="badge high priority">Priority 2</span><h3>Operationalise rapid customer protection</h3><p>Optimise the first minutes after an alert or customer report, when containment and fund recovery are most feasible.</p><ul><li>One-click case creation, beneficiary tracing and inter-bank escalation.</li><li>Predefined playbooks for phishing, remote-access, SIM-swap and digital-arrest scams.</li><li>Track time-to-detect, time-to-contact, time-to-block and recovery value.</li></ul></div>
+    <div class="reco"><span class="badge high priority">Priority 2</span><h3>Reduce false positives through contextual scoring</h3><p>Move beyond static thresholds by combining customer baselines, device trust, beneficiary history, merchant context and recent authentication behaviour.</p><ul><li>Use segment-specific calibration and cost-sensitive thresholds.</li><li>Deploy champion-challenger testing and investigator feedback loops.</li><li>Measure customer friction, not only model accuracy.</li></ul></div>
+    <div class="reco"><span class="badge medium priority">Priority 3</span><h3>Embed explainability, auditability and fairness</h3><p>Ensure every material alert and intervention can be reconstructed and justified.</p><ul><li>Store feature values, rule hits, model version and reason codes.</li><li>Monitor false-positive disparities and vulnerable-customer outcomes.</li><li>Require documented human review for consequential actions.</li></ul></div>
+    <div class="reco"><span class="badge medium priority">Priority 3</span><h3>Connect fraud, AML and cyber operations</h3><p>Create coordinated workflows across fraud operations, AML, SOC, customer service, branch operations, legal and compliance.</p><ul><li>Share high-confidence indicators and typologies through approved channels.</li><li>Map fraud cases to suspicious transaction reporting and cyber incidents where applicable.</li><li>Run joint simulations and post-incident lessons-learned reviews.</li></ul></div>
+    <div class="reco"><span class="badge medium priority">Priority 3</span><h3>Expand scam-specific customer interventions</h3><p>Use contextual warnings when transaction patterns resemble known social-engineering scams.</p><ul><li>Display plain-language, local-language warnings before high-risk transfers.</li><li>Use cooling prompts for new high-value beneficiaries and remote-access indicators.</li><li>Offer a prominent emergency reporting route without asking for OTP, PIN or CVV.</li></ul></div>
+    <div class="reco"><span class="badge low priority">Foundation</span><h3>Build a measurable control framework</h3><p>Define board-level risk appetite and operational metrics for prevention, detection, customer impact and recovery.</p><ul><li>Fraud loss and prevented loss by channel and typology.</li><li>Recall at fixed false-positive rates and alert conversion.</li><li>Case ageing, investigator productivity, override quality and model drift.</li></ul></div>
+  </div>
+  <div class="card" style="margin-top:15px"><div class="cardhead"><h3>Indicative implementation roadmap</h3><span class="subtle">Sequence depends on SBI architecture and governance</span></div><div class="roadmap"><div class="phase"><div class="num">1</div><h4>0-90 days: Discovery</h4><p>Data inventory, typology mapping, control-gap assessment, KPI baseline, security and regulatory design.</p></div><div class="phase"><div class="num">2</div><h4>3-6 months: Pilot</h4><p>Deploy selected UPI/account-takeover use cases with case workflow, explainability and shadow testing.</p></div><div class="phase"><div class="num">3</div><h4>6-12 months: Scale</h4><p>Entity graph, cross-channel signals, adaptive controls, investigator feedback and circle-level rollout.</p></div><div class="phase"><div class="num">4</div><h4>12+ months: Optimise</h4><p>Continuous learning, federated intelligence, advanced scam interventions and automated control testing.</p></div></div></div>
+  <div class="card" style="margin-top:15px"><div class="cardhead"><h3>Reference-aligned response principles</h3></div><div class="grid3" style="margin:0"><div><b style="font-size:12px">Immediate reporting</b><p class="subtle" style="line-height:1.55">Customers should report unauthorised transactions immediately and obtain acknowledgement. SBI's cyber-security page lists report.phishing@sbi.co.in and the national cybercrime helpline 1930.</p></div><div><b style="font-size:12px">Real-time early warning</b><p class="subtle" style="line-height:1.55">RBI's 2024 fraud-risk directions call for robust early-warning systems, real-time monitoring and vigilance over unusual activity, including non-KYC and money-mule accounts.</p></div><div><b style="font-size:12px">Continuous resilience</b><p class="subtle" style="line-height:1.55">RBI's cyber-security framework emphasises continuous surveillance, incident response, board oversight, threat intelligence and prompt reporting of unusual cyber incidents.</p></div></div></div>
+  <div class="footer-note"><strong>Official-source links:</strong> <a href="https://sbi.bank.in/web/personal-banking/cyber-security" target="_blank" rel="noopener">SBI Cyber Security</a> | <a href="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12702" target="_blank" rel="noopener">RBI Master Directions on Fraud Risk Management, 2024</a> | <a href="https://www.rbi.org.in/commonperson/English/Scripts/SMSLimitedliability.aspx" target="_blank" rel="noopener">RBI customer liability guidance</a>. This prototype is independently prepared and is not an official SBI system.</div>
+</section>
+</main>
+</div>
+</div>
+<div class="overlay" id="overlay" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer"><div class="drawerhead"><button onclick="closeDrawer()">✕</button><b id="drawerTitle">Alert details</b><div style="font-size:11px;opacity:.72;margin-top:4px" id="drawerSub"></div></div><div class="drawerbody" id="drawerBody"></div></aside>
+<div class="toast" id="toast"></div>
+<script src="/static/app.js" defer></script>
+</body>
+</html>

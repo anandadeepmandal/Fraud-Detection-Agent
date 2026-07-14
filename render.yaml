@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: sbi-fraud-agent-platform
+    runtime: python
+    plan: free
+    autoDeploy: true
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: ENVIRONMENT
+        value: production
+      - key: INITIAL_ALERTS
+        value: "84"
+      - key: MAX_BATCH_SIZE
+        value: "250"
+      - key: ALLOW_API_DOCS
+        value: "true"

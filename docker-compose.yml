@@ -1,0 +1,9 @@
+services:
+  fraud-agent:
+    build: .
+    ports:
+      - "8000:10000"
+    environment:
+      ENVIRONMENT: development
+      INITIAL_ALERTS: 84
+      ALLOW_API_DOCS: "true"
